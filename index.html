@@ -142,6 +142,15 @@
   .label .name.scatter { writing-mode: horizontal-tb; position: relative; overflow: hidden; max-height: none; margin-top: 0; }
   .label .name.scatter .tch { position: absolute; font-family: "Chiron Heavy", var(--title-font, sans-serif);
                               font-weight: 900; text-align: center; color: inherit; will-change: transform; }
+  /* 音效开关（她 2026-11-21）：右上角小按钮，点一下静音/恢复 */
+  #sndToggle {
+    position: fixed; top: 14px; right: 16px; z-index: 60;
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--line, #ccc); background: var(--paper, #fff);
+    color: var(--ink, #222); font-size: 15px; line-height: 1; cursor: pointer;
+    opacity: .75;
+  }
+  #sndToggle.off { opacity: .35; text-decoration: line-through; }
   .label { position: absolute; top: 0; height: 100%; will-change: transform; }
   .label .box { position: absolute; left: 0; top: 50%; transform: translateY(-50%); white-space: nowrap; }
   /* 颜色改成跟当前底色联动的变量：有底色的栏用白字，白底上自动换回深色 */
@@ -763,6 +772,7 @@
         trackEl.appendChild(s);
         var gi = slats.length;                                  // 展平后的下标，点这根就展开它
         s.addEventListener('click', function () {
+          sndClick();              // 拨轮棘轮 click（她 2026-11-21）
           setWhiteHold(true);      // 点下去那一下就化白（她 2026-09-18），33 根一个逻辑
           // 这根配了 gif：先在条里原地播一遍，播完再跑展开动画
           if (b.gif && b.gif[ci]) playGifThen(slats[gi], gi);
@@ -788,6 +798,40 @@
     cpGeometry();
     layout();
   }
+
+  // ── 点击音效（她 2026-11-21）：Mixkit「拨旋钮棘轮声」，截前 0.5s 当 click ──
+  // 来源 https://mixkit.co/free-sound-effects/clock/ （Watch clock knob spin，免费商用许可）
+  var SND = { ctx: null, buf: null, on: true, url: 'sfx/dial.mp3' };
+  function sndInit() {
+    if (SND.ctx) return;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    SND.ctx = new AC();
+    fetch(SND.url).then(function (r) { return r.arrayBuffer(); })
+      .then(function (ab) { return SND.ctx.decodeAudioData(ab); })
+      .then(function (b) { SND.buf = b; }).catch(function () {});
+  }
+  function sndClick() {
+    if (!SND.on) return;
+    sndInit();
+    if (!SND.ctx || !SND.buf) return;
+    if (SND.ctx.state === 'suspended') SND.ctx.resume();
+    var src = SND.ctx.createBufferSource(); src.buffer = SND.buf;
+    var g = SND.ctx.createGain(); g.gain.value = 0.55;
+    src.connect(g); g.connect(SND.ctx.destination);
+    src.start(0, 0, 0.5);          // 只播前 0.5s = 几下棘轮咔，不是整段 2s
+  }
+  // 第一次任意按下就预解码，等真正点条条时缓冲已就绪（浏览器要手势后才肯出声）
+  window.addEventListener('pointerdown', sndInit, { once: true });
+  var sndBtn = document.createElement('button');
+  sndBtn.id = 'sndToggle'; sndBtn.textContent = '♪'; sndBtn.title = '音效开 / 关';
+  sndBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    SND.on = !SND.on;
+    sndBtn.textContent = SND.on ? '♪' : '✕';
+    sndBtn.classList.toggle('off', !SND.on);
+  });
+  document.body.appendChild(sndBtn);
 
   function layout(sy) {
     // 滚动值优先用 Locomotive(Lenis) 给的平滑值，没有就退回浏览器原生 scrollY
