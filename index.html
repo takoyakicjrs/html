@@ -397,7 +397,7 @@
   // noColor: true = 这一栏先不上色（不参与配色轮转，条条不盖色、点开后底色用白），等清单来了再配。
   // colors  = 给「第 n 根」单独指定展开色（位置对齐 imgs，没写的往 5 色轮转里落）。
   var BLOCKS = [
-    { idx: '01', name: '红紫法典', scatter: true, imgs: ['images/1.png', ''], colors: ['#274FE3'], bg: '#FF009D',   // 第 1 根 = 1.png；展开色取图里那个蓝；色带色 = 她给的 #FF009D
+    { idx: '01', name: '红紫法典', scatter: true, imgs: ['images/1.png', ''], colors: ['#274FE3'], bg: '#FF009D', size: [0.095, 0.70], tops: [0.03, 0.27],   // size = [宽占屏 vw, 高占屏 vh]，量她 2026-12-24 给的排版图：蓝图片 9.54vw 宽 × 70% 屏高（不写 size 的栏仍用全局 RATIO / H_R）；tops = 01 这根改高之后的上下顶边（0.70 高 + 原 0.39 会把下排捅出屏 73px）
       sub: '年轻人之间流传着奇怪的传闻。\n——【红紫法典】。只要看一眼便能实现愿望的红色文字。\n它的内容仿佛是一个不可思议的恶作剧。\n前去执行任务的他们，尚不知晓这一切的真相。\nダブルクロス The 3rd Edition\n『Code Magenta【红紫法典】』\n双重十字——那是代表着背叛的字句。' },
     { idx: '02', name: '苍苍计划',              imgs: ['', ''], colors: ['#9C27F5'], bg: '#00EAFF',   // 整页背景色 = 她给的 #00EAFF；第 1 根展开色 = 紫绮冬赖的 #9C27F5
       sub: 'UGN武上支部内的空气被焦躁所包围。\n无论使用什么手段，必须尽快采取措施。\n于是，你们被下达了一项任务。\n它被这样称呼。——【苍苍计划（Cobalt Plan）】。\nダブルクロス The 3rd Edition\n『Cobalt Plan【苍苍计划】』\n双重十字──那是代表着背叛的字句。' },
@@ -731,14 +731,20 @@
       labels.push({ el: lb, x: x0 + vw * LABEL_X, ink: tInk, nameEl: nameEl, dgs: lb.querySelectorAll('.idx .dg') });
 
       // 右边的条条
+      // 尺寸：这一栏写了 b.size = [宽占屏, 高占屏] 就用它，没写就用全局 RATIO / H_R
+      var bW = b.size ? vw * b.size[0] : W;
+      var bH = b.size ? vh * b.size[1] : H;
+      var bPitch = bW + bW * GAP_R;
+      var tA = b.tops ? vh * b.tops[0] : TOPA;   // 这一栏单独的上下顶边（不写就用全局 TOPA / TOPB）
+      var tB = b.tops ? vh * b.tops[1] : TOPB;
       b.imgs.forEach(function (src, ci) {
-        var x = x0 + vw * SLAT_X + ci * PITCH;
+        var x = x0 + vw * SLAT_X + ci * bPitch;
         var s = document.createElement('div');
         s.className = 'slat';
         s.style.left = x + 'px';
-        s.style.top = (ci % 2 ? TOPB : TOPA) + 'px';
-        s.style.width = W + 'px';
-        s.style.height = H + 'px';
+        s.style.top = (ci % 2 ? tB : tA) + 'px';
+        s.style.width = bW + 'px';
+        s.style.height = bH + 'px';
         // PC 编号标签（她 2026-11-14）：上排条条的标签贴左上、顶在条条上方；
         // 下排条条的标签贴右下、挂在条条下方 —— 两组各朝一边，不会撞在一起。
         // 必须放在 .slat 外面（.slat 是 overflow:hidden，放里面会被图片裁掉）
@@ -746,8 +752,8 @@
         pcEl.className = 'pc ' + (ci % 2 ? 'dn' : 'up');
         pcEl.textContent = 'pc' + (ci + 1);
         pcEl.style.left = x + 'px';
-        pcEl.style.width = W + 'px';
-        pcEl.style.top = (ci % 2 ? (TOPB + H - 2) : (TOPA - 9)) + 'px';
+        pcEl.style.width = bW + 'px';
+        pcEl.style.top = (ci % 2 ? (tB + bH - 2) : (tA - 9)) + 'px';
         trackEl.appendChild(pcEl);
         var fx = null;                             // 特效层（可选）：同一个条条里的第二层
         var im = document.createElement('i');
@@ -784,7 +790,7 @@
         var spk  = sp ? sp[0] : (four ? SP_K4[ci]  : SP_K[slats.length % SP_K.length]);
         var ssk  = sp ? sp[1] : (four ? SP_SK4[ci] : SP_SK[slats.length % SP_SK.length]);
         slats.push({
-          el: s, img: im, fx: fx, gif: gifEl, src: src, x: x,
+          el: s, img: im, fx: fx, gif: gifEl, src: src, x: x, w: bW, h: bH,
           color: (b.colors && b.colors[ci]) || null, // 单根指定展开色（没写就落 5 色轮转）
           noColor: !!b.noColor,                      // 这一栏先不上色（不参与配色轮转）
           k:   K_IMG[ci % K_IMG.length],                     // 条内图的视差系数
@@ -860,8 +866,9 @@
 
     for (i = 0; i < slats.length; i++) {
       var s = slats[i];
-      var ds = (s.x + base + W / 2) - mid;
-      var off = soft(ds, s.k, MAXD);
+      var sw = s.w || W;                       // 这一根自己的条宽（栏上写了 size 时 ≠ 全局 W）
+      var ds = (s.x + base + sw / 2) - mid;
+      var off = soft(ds, s.k, sw * 0.75);
       var sy = ((1 - dSlat) * 28).toFixed(2);
       s.img.style.transform = 'translate3d(' + off.toFixed(2) + 'px,' + sy + 'px,0)';
       // gif 那层要跟着静图同一个位移，否则它一出现就停回初始位置、和当前视差对不上（她报的 bug）
@@ -871,7 +878,7 @@
         // 特效层的图只比立绘宽一点（盒子 = 300% 条宽 → 还能多滑 W 就到图边）。
         // 条条滑到屏幕最外侧时，立绘自己已经吃掉了大部分余量 —— 那一段把错开量收一点，其余按 FX_REL 走。
         var rel = FX_REL * clamp(ds / (vw * 0.35), -1, 1);
-        var room = W - Math.abs(off);
+        var room = sw - Math.abs(off);
         if (room < Math.abs(rel)) rel = (rel < 0 ? -1 : 1) * Math.max(0, room);
         s.fx.style.transform = 'translate3d(' + (off + rel).toFixed(2) + 'px,' + sy + 'px,0)';
       }
