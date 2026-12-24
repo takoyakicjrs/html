@@ -1084,8 +1084,14 @@
       st.setAttribute('aria-label', SECTIONS[i]);
       st.setAttribute('data-to', String(i));
       st.setAttribute('data-tip', SECTIONS[i]);
+      // 星和提示框的颜色跟这一栏的「长条」（色带）走：底 = 色带色，字 = 该栏墨色（b.ink 优先，跟标题同一套 pickInk）
+      var bk  = BLOCKS[i - 1] || {};
+      var sBg = bk.bg || '#111111';
+      st.setAttribute('data-bg', sBg);
+      st.setAttribute('data-ink', bk.ink || pickInk(sBg)[0]);
       var sh = document.createElement('i');
       sh.className = 'sh';
+      sh.style.background = sBg;
       st.appendChild(sh);
       footEl.appendChild(st);
       footStars.push(st);
@@ -1103,6 +1109,8 @@
       var b = e.target && e.target.closest ? e.target.closest('.st') : null;
       if (!b || !footTip) return;
       footTip.textContent = b.getAttribute('data-tip');
+      footTip.style.background = b.getAttribute('data-bg');
+      footTip.style.color = b.getAttribute('data-ink');
       var r = b.getBoundingClientRect();
       footTip.style.left = (r.left + r.width / 2) + 'px';
       footTip.classList.add('show');
