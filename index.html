@@ -226,6 +226,18 @@
     pointer-events: none;
   }
   .cp-portrait img { display: block; width: auto; height: auto; max-width: 100%; max-height: 73%; }
+  /* 左边缘四根白条（她 2026-12-24 的参考图）：平时窄，鼠标移入往右延长 —— 第一根就是延长后的样子 */
+  .cp-tabs {
+    position: absolute; left: 0; top: 4vh; z-index: 2;
+    display: flex; flex-direction: column; gap: 3.2vh;
+    pointer-events: auto;
+  }
+  .cp-tabs i {
+    display: block; width: 6.86vw; height: 20vh;
+    background: var(--cp-ink, #fff);
+    transition: width .3s cubic-bezier(.4, 0, .2, 1);
+  }
+  .cp-tabs i:hover { width: 10.13vw; }
   .cp-info {
     position: absolute; left: 60%; top: 50%; width: 32%;
     transform: translateY(-50%);
@@ -262,6 +274,7 @@
 
 <div class="charpanel" id="charpanel" hidden>
   <div class="cp-portrait" id="cpPortrait"><img id="cpImg" alt=""></div>
+  <div class="cp-tabs" id="cpTabs"><i></i><i></i><i></i><i></i></div>
   <div class="cp-info" id="cpInfo">
     <div class="cp-rule"></div>
     <div class="cp-no" id="cpNo"></div>
@@ -1122,6 +1135,7 @@
   // ================= 点条条 → 变纯色 → 两段式展开成全屏角色面板 =================
   var panelEl    = document.getElementById('charpanel');
   var cpPortrait = document.getElementById('cpPortrait');
+  var cpTabs     = document.getElementById('cpTabs');
   var cpImg      = document.getElementById('cpImg');
   var cpInfo     = document.getElementById('cpInfo');
   var cpNo       = document.getElementById('cpNo');
@@ -1230,6 +1244,7 @@
     gsap.set(panelEl, { left: cpRect.left, top: cpRect.top, width: cpRect.width, height: cpRect.height });
     gsap.set(cpPortrait, { opacity: 0 });
     gsap.set(cpInfo.children, { opacity: 0, y: 12 });
+    gsap.set(cpTabs, { opacity: 0 });
 
     if (lscroll && lscroll.stop) lscroll.stop();    // 展开期间锁住页面滚动
     gsap.to([trackEl, bgEl, fgEl, wheelHangEl], { opacity: 0, duration: 0.3, overwrite: true });
@@ -1244,6 +1259,7 @@
       .set(panelEl, { left: 0, width: vw })
       // 到位后内容才淡入
       .to(cpPortrait, { opacity: 1, duration: CP_T3, ease: 'power1.out' })
+      .to(cpTabs, { opacity: 1, duration: CP_T3, ease: 'power1.out' }, '<')
       .to(cpInfo.children, { opacity: 1, y: 0, duration: CP_T3, stagger: 0.06, ease: 'power1.out' }, '-=' + CP_OV);
     window.__cpTl = cpTl;                           // 调试钩子：__cpTl.pause().time(0.45) 能定格到「纵向长满」那一刻
   }
@@ -1274,7 +1290,7 @@
         layout();
       }
     })
-      .to([cpPortrait, cpInfo.children], { opacity: 0, duration: CP_C1, ease: 'none' })
+      .to([cpPortrait, cpInfo.children, cpTabs], { opacity: 0, duration: CP_C1, ease: 'none' })
       // 内容淡掉之后，把面板摊回展开时那个宽度（多出来的还在屏幕外，看不见）—— 收拢就是展开的逆过程
       .set(panelEl, { left: cx - half, width: half * 2 })
       // 以条的中心为锚，左右两条边每帧走一样远地收回条条上（等速）
@@ -1287,6 +1303,7 @@
   function cpHardClose() { closePanel(true); }
 
   panelEl.addEventListener('click', function () { closePanel(); });
+  cpTabs.addEventListener('click', function (e) { e.stopPropagation(); });   // 点白条不关面板
   window.addEventListener('keydown', function (e) {
     if (e.key === 'Escape' || e.key === 'Esc') closePanel();
   });
