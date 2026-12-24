@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>红紫法典</title>
+<link rel="prefetch" href="index.html">
 <style>
   @font-face {
     font-family: "WenYuan Sans SC";
@@ -65,22 +66,13 @@
     document.body.appendChild(ov);
     return ov;
   }
-  // 品红圆从圆心扩满整屏（离开本页时）
-  function discGrow(cx, cy, dur, done) {
-    var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
-    var a = 'circle(0px' + at, b = 'circle(' + cover(cx, cy) + 'px' + at;
-    var ov = layer();
-    ov.style.clipPath = a;
-    ov.animate([{ clipPath: a }, { clipPath: b }],
-               { duration: dur, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })
-      .onfinish = function () { if (done) done(ov); };
-  }
-  // 白页从圆心扩满整屏（进场）：品红遮罩上开一个从 0 长到盖满的圆洞
-  function holeGrow(cx, cy, dur, done) {
+  // 圆洞：进场 = 洞从 0 张到盖满（白页从圆心扩满）；返回 = 洞从盖满缩到 0（白页缩回圆心，反方向）
+  function hole(cx, cy, dur, shrink, done) {
     var cov = cover(cx, cy), ov = layer(), t0 = performance.now();
     (function step(now) {
       var p = Math.min(1, (now - t0) / dur);
-      var r = cov * (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      var e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      var r = cov * (shrink ? 1 - e : e);
       var m = 'radial-gradient(circle at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px, transparent 0px, transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 0.5).toFixed(1) + 'px)';
       ov.style.webkitMaskImage = m; ov.style.maskImage = m;
       if (p < 1) requestAnimationFrame(step); else { ov.remove(); if (done) done(ov); }
@@ -89,15 +81,15 @@
   // 进场：index 点「红紫法典」四个字 → #c=圆心（视口比例）→ 本页白页从圆心扩满
   var m = location.hash.match(/^#c=([\d.]+),([\d.]+)$/);
   if (m) {
-    holeGrow(parseFloat(m[1]) * innerWidth, parseFloat(m[2]) * innerHeight, 650);
+    hole(parseFloat(m[1]) * innerWidth, parseFloat(m[2]) * innerHeight, 450, false);
     history.replaceState(null, '', location.href.split('#')[0]);
   }
-  // 返回：品红圆从本页大标题中心扩满屏 → 回 index（带上圆心，那边接着开场）
+  // 返回（反方向）：白页从大标题中心缩成圆洞 → 回 index（那边品红再缩回圆心、露出主站）
   document.querySelector('.back').addEventListener('click', function (e) {
     e.preventDefault();
     var r = document.querySelector('h1').getBoundingClientRect();
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    discGrow(cx, cy, 550, function () {
+    hole(cx, cy, 380, true, function () {
       location.href = 'index.html?c=' + (cx / innerWidth).toFixed(3) + ',' + (cy / innerHeight).toFixed(3) + '#s1';
     });
   });
