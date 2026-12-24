@@ -250,6 +250,18 @@
   .cp-name { margin-top: 10px; font-size: 30px; line-height: 1.2; letter-spacing: .02em; font-weight: 700; }   /* 只名字加粗；.cp-no / .cp-desc 保持 400 */
   .cp-desc { margin: 22px 0 0; font-size: 13px; line-height: 2.1; letter-spacing: .02em;
              color: var(--cp-dim, #888); white-space: pre-line; }
+
+  /* 页脚：一横排小四角星（她 2026-12-24）—— 一颗星 = 一栏，点了 0.45s 快速横滑过去 */
+  .foot-nav { position: fixed; left: 0; right: 0; bottom: 20px; z-index: 25;
+              display: flex; justify-content: center; align-items: center; gap: 18px;
+              pointer-events: none; }
+  .foot-nav .st { pointer-events: auto; cursor: pointer; width: 13px; height: 13px; padding: 0; border: 0;
+                  background: currentColor; color: #111111; opacity: .38;
+                  -webkit-clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+                  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+                  transition: opacity .25s, transform .25s; }
+  .foot-nav .st:hover { opacity: .8; }
+  .foot-nav .st.on { opacity: 1; transform: scale(1.45); }
 </style>
 </head>
 <body>
@@ -271,6 +283,8 @@
 </div>
 
 <div id="menu"></div>
+
+<div class="foot-nav" id="footNav"></div>
 
 <div class="charpanel" id="charpanel" hidden>
   <div class="cp-portrait" id="cpPortrait"><img id="cpImg" alt=""></div>
@@ -994,6 +1008,7 @@
     if (idx !== lastIdx) {
       lastIdx = idx;
       if (wheel) { syncing = true; wheel.select(idx); syncing = false; }
+      setFoot(idx);
       // 色带、文字色、「01」的颜色都已经改成「按滚动位置连续算」（layout 开头调 applyBand）
     }
 
@@ -1005,9 +1020,9 @@
     return (i - 1) * BLOCK_GAP + BLOCK_W / 2 + vw / 2;
   }
 
-  function jumpTo(i, immediate) {
+  function jumpTo(i, immediate, dur) {
     var y = i === 0 ? 0 : vh + blockCenterT(i);
-    if (lscroll) lscroll.scrollTo(y, immediate ? { immediate: true } : { duration: 1.1 });
+    if (lscroll) lscroll.scrollTo(y, immediate ? { immediate: true } : { duration: dur || 1.1 });
     else window.scrollTo(0, y);
   }
 
@@ -1048,6 +1063,33 @@
     activeColor: '#111111',
     onChange: function (i) { if (!syncing) jumpTo(i); }
   });
+
+  // ================= 页脚：一横排小四角星（她 2026-12-24） =================
+  // 一颗星 = 一栏（不含 Home），点了用 0.45s 快速横滑过去，不是直接跳
+  var footEl = document.getElementById('footNav');
+  var footStars = [];
+  (function buildFootNav() {
+    if (!footEl) return;
+    for (var i = 1; i < SECTIONS.length; i++) {
+      var st = document.createElement('button');
+      st.type = 'button';
+      st.className = 'st';
+      st.title = SECTIONS[i];
+      st.setAttribute('aria-label', SECTIONS[i]);
+      st.setAttribute('data-to', String(i));
+      footEl.appendChild(st);
+      footStars.push(st);
+    }
+    footEl.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.st') : null;
+      if (!b) return;
+      jumpTo(parseInt(b.getAttribute('data-to'), 10), false, 0.45);
+    });
+  })();
+  function setFoot(idx) {
+    if (!footStars) return;
+    for (var i = 0; i < footStars.length; i++) footStars[i].classList.toggle('on', i + 1 === idx);
+  }
 
   // ================= 右上菜单 =================
   StaggeredMenu.create(document.getElementById('menu'), {
