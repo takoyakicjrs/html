@@ -258,14 +258,14 @@
   /* 按钮本体 34×34 全透明（好点中），星形在 <i class="sh"> 里只做视觉；缩放也只缩星形（她 2026-12-24） */
   .foot-nav .st { pointer-events: auto; cursor: pointer; width: 34px; height: 34px; padding: 0; border: 0;
                   background: transparent; display: flex; align-items: center; justify-content: center; }
-  .foot-nav .st .sh { width: 13px; height: 13px; background: #111111; opacity: .38; display: block;
+  .foot-nav .st .sh { width: 13px; height: 13px; background: var(--foot-col, #111111); opacity: .38; display: block;
                       -webkit-clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
                       clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
                       transition: opacity .25s, transform .25s; }
   .foot-nav .st:hover .sh { opacity: 1 !important; }
   .foot-nav .foot-tip { position: absolute; left: 0; bottom: 47px; transform: translateX(-50%);
                         white-space: nowrap; font-size: 12px; line-height: 1.2; letter-spacing: .06em;
-                        color: #6A6A6A; background: #EFEFEF; border-radius: 4px; padding: 5px 10px;
+                        color: var(--foot-ink, #6A6A6A); background: var(--foot-col, #EFEFEF); border-radius: 4px; padding: 5px 10px;
                         opacity: 0; pointer-events: none; transition: opacity .15s; }
   .foot-nav .foot-tip.show { opacity: 1; }
 </style>
@@ -625,9 +625,11 @@
     var ink = (w > 0) ? mixHex(b.ink, '#FFFFFF', w) : b.ink;
     var dim = (w > 0) ? mixHex(dimBase, '#FFFFFF', w) : (b.k >= 0.5 ? '#b0b0b0' : 'rgba(255,255,255,.62)');
     var c01 = (w > 0) ? mixHex(b.c01, '#FFFFFF', w) : b.c01;
-    if (c !== lastBandBg) { lastBandBg = c; bgTintEl.style.backgroundColor = c; }
+    if (c !== lastBandBg) { lastBandBg = c; bgTintEl.style.backgroundColor = c;
+      document.documentElement.style.setProperty('--foot-col', c); }   // 页脚星星/提示框跟色带同色（滚动同步变色）
     // 文字色跟同一条进度连续混（她：色带丝滑了，文字也得同样丝滑）
-    if (ink !== lastInk) { lastInk = ink; document.documentElement.style.setProperty('--lab-ink', ink); }
+    if (ink !== lastInk) { lastInk = ink; document.documentElement.style.setProperty('--lab-ink', ink);
+      document.documentElement.style.setProperty('--foot-ink', ink); }
     // 10px 的小编号看不出硬翻，仍按中点切（免得白底上灰字发糊）
     if (dim !== lastInkDim) { lastInkDim = dim; document.documentElement.style.setProperty('--lab-ink-dim', dim); }
     // 「01」填色同一条进度（不洗淡，免得变浅压在浅色带上看不见）
@@ -1084,14 +1086,8 @@
       st.setAttribute('aria-label', SECTIONS[i]);
       st.setAttribute('data-to', String(i));
       st.setAttribute('data-tip', SECTIONS[i]);
-      // 星和提示框的颜色跟这一栏的「长条」（色带）走：底 = 色带色，字 = 该栏墨色（b.ink 优先，跟标题同一套 pickInk）
-      var bk  = BLOCKS[i - 1] || {};
-      var sBg = bk.bg || '#111111';
-      st.setAttribute('data-bg', sBg);
-      st.setAttribute('data-ink', bk.ink || pickInk(sBg)[0]);
       var sh = document.createElement('i');
       sh.className = 'sh';
-      sh.style.background = sBg;
       st.appendChild(sh);
       footEl.appendChild(st);
       footStars.push(st);
@@ -1109,8 +1105,6 @@
       var b = e.target && e.target.closest ? e.target.closest('.st') : null;
       if (!b || !footTip) return;
       footTip.textContent = b.getAttribute('data-tip');
-      footTip.style.background = b.getAttribute('data-bg');
-      footTip.style.color = b.getAttribute('data-ink');
       var r = b.getBoundingClientRect();
       footTip.style.left = (r.left + r.width / 2) + 'px';
       footTip.classList.add('show');
