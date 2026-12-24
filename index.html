@@ -729,6 +729,18 @@
         nameEl.innerHTML = sh;
       }
       labels.push({ el: lb, x: x0 + vw * LABEL_X, ink: tInk, nameEl: nameEl, dgs: lb.querySelectorAll('.idx .dg') });
+      // 01 的四个大字可点：点进去开红紫法典的子页面（她 2026-12-24）
+      // .layer 整层 pointer-events: none，字块继承下来点不到 —— 只把这四个字的 pointer-events 打开
+      if (b.idx === '01') {
+        var tchEls = lb.querySelectorAll('.tch');
+        for (var ti = 0; ti < tchEls.length; ti++) {
+          tchEls[ti].style.pointerEvents = 'auto';
+          tchEls[ti].style.cursor = 'pointer';
+        }
+        lb.addEventListener('click', function (e) {
+          if (e.target && e.target.classList && e.target.classList.contains('tch')) window.location.href = 'hongzifadian.html';
+        });
+      }
 
       // 右边的条条
       b.imgs.forEach(function (src, ci) {
