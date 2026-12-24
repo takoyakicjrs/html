@@ -384,7 +384,12 @@
     { no: '02', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
     { no: '03', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
     { no: '04', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
-    // 11 暂定
+    // 11 罗蕾莱摇篮曲（2026-12-24 新增，四个 pc 位）
+    { no: '01', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
+    { no: '02', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
+    { no: '03', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
+    { no: '04', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
+    // 12 暂定
     { no: '01', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
     { no: '02', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' },
     { no: '03', name: '名字占位', portrait: '', desc: '这里是一两行假文，先占着位置。\n以后换成真的角色介绍。' }
@@ -435,9 +440,10 @@
       imgs: ['', 'images/柴.png', '', ''], colors: ['', '#AA2339'], gif: ['', 'images/好吧.gif', '', ''],   // 第 2 根 = 柴.png（展开色取图里那个暗红）；点开会先在条里播一遍 好吧.gif 再展开
       sub: '在世界范围内频发的R病毒灾害，使得人们超越者化、原菌化。\n据说，那些灾害都是由某个“遗产”引起的。\n向周围散播R病毒污染的遗产——\n其名为，《厄琉西斯的秘仪》。\n持有遗产的FH特工“军团之主”。\n在他所乘坐的开往东京的豪华列车“海雪号”上发生的背教者灾害。\n在暴走的列车上与伤痕累累的少女相遇之时，一切开始转动。\nDouble Cross The 3rd Edition\n《厄琉西斯的秘仪》，\n——如果单凭美丽就能存在，那该多好啊。' },
     { idx: '10', bg: '#63121D', name: '被剔除者的遗言',        imgs: ['images/111.png', 'images/rain-2.jpg', 'images/rain-3.jpg', 'images/rain-1.jpg'], fx: ['images/11122.png', '', '', ''], colors: ['#D50016'], noColor: true },   // 第 1 根 = 赤泊濑尾.jpg；展开色取图里那个红
-    { idx: '11', bg: '#AE00FF', name: '暂定',                  imgs: ['images/rain-1.jpg', 'images/rain-2.jpg', 'images/rain-3.jpg'] }
+    { idx: '11', name: '罗蕾莱摇篮曲',              imgs: ['', '', '', ''], noColor: true },   // 她 2026-12-24 新增：右侧四个 pc 位（pc1~pc4），图/配色待给
+    { idx: '12', bg: '#AE00FF', name: '暂定',                  imgs: ['images/rain-1.jpg', 'images/rain-2.jpg', 'images/rain-3.jpg'] }
   ];
-  var SECTIONS = ['Home', '红紫法典', '苍苍计划', '一去不复返之夜', '暧昧十全', '门外汉的矜持', '恶德的病魔', '生斩', 'black and white', '厄琉西斯的密仪', '被剔除者的遗言', '暂定'];
+  var SECTIONS = ['Home', '红紫法典', '苍苍计划', '一去不复返之夜', '暧昧十全', '门外汉的矜持', '恶德的病魔', '生斩', 'black and white', '厄琉西斯的密仪', '被剔除者的遗言', '罗蕾莱摇篮曲', '暂定'];
 
   // ================= DOM =================
   var homeEl  = document.getElementById('home');
@@ -831,7 +837,7 @@
         var gi = slats.length;                                  // 展平后的下标，点这根就展开它
         s.addEventListener('click', function () {
           sndClick();              // 拨轮棘轮 click（她 2026-11-21）
-          setWhiteHold(true);      // 点下去那一下就化白（她 2026-09-18），33 根一个逻辑
+          setWhiteHold(true);      // 点下去那一下就化白（她 2026-09-18），37 根一个逻辑
           // 这根配了 gif：先在条里原地播一遍，播完再跑展开动画
           if (b.gif && b.gif[ci]) playGifThen(slats[gi], gi);
           else openPanel(gi);
@@ -1048,7 +1054,7 @@
     position: 'left',
     isFixed: true,
     colors: ['#FF4D9D', '#FF0374'],
-    items: SECTIONS.map(function (n, i) {        // Home + 11 个栏目，点了跳到那一栏
+    items: SECTIONS.map(function (n, i) {        // Home + 12 个栏目，点了跳到那一栏
       return { label: n, link: i === 0 ? '#home' : '#s' + i };
     }),
     displaySocials: false,
@@ -1121,9 +1127,9 @@
     var instant = /[?&]c=[\d.]+,[\d.]+/.test(location.search);   // 从子页返回（带 ?c=）：直接落位，不做滑入动画
     if (h === 'home') return jumpTo(0, instant);
     var m = h.match(/^s(\d+)$/);
-    if (m) return jumpTo(parseInt(m[1], 10), instant);      // #s1 … #s11 = 第几栏（1 起）
+    if (m) return jumpTo(parseInt(m[1], 10), instant);      // #s1 … #s12 = 第几栏（1 起）
     if (h === 'black-and-white') return jumpTo(8, instant);  // 老链接还能用
-    if (h === 'tentative') return jumpTo(11, instant);
+    if (h === 'tentative') return jumpTo(12, instant);
     var n = parseFloat(h);
     if (!isNaN(n)) {
       if (lscroll) lscroll.scrollTo(n, { immediate: true });
