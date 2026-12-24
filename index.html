@@ -253,15 +253,19 @@
 
   /* 页脚：一横排小四角星（她 2026-12-24）—— 一颗星 = 一栏，点了 0.45s 快速横滑过去 */
   .foot-nav { position: fixed; left: 0; right: 0; bottom: 20px; z-index: 25;
-              display: flex; justify-content: center; align-items: center; gap: 18px;
+              display: flex; justify-content: center; align-items: center; gap: 34px;
               pointer-events: none; }
   .foot-nav .st { pointer-events: auto; cursor: pointer; width: 13px; height: 13px; padding: 0; border: 0;
                   background: currentColor; color: #111111; opacity: .38;
                   -webkit-clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
                   clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
                   transition: opacity .25s, transform .25s; }
-  .foot-nav .st:hover { opacity: .8; }
-  .foot-nav .st.on { opacity: 1; transform: scale(1.45); }
+  .foot-nav .st:hover { opacity: 1 !important; }
+  .foot-nav .foot-tip { position: absolute; left: 0; bottom: 26px; transform: translateX(-50%);
+                        white-space: nowrap; font-size: 12px; line-height: 1.2; letter-spacing: .06em;
+                        color: #111111; background: #FFFFFF; border: 1px solid #111111; padding: 4px 8px;
+                        opacity: 0; pointer-events: none; transition: opacity .15s; }
+  .foot-nav .foot-tip.show { opacity: 1; }
 </style>
 </head>
 <body>
@@ -1067,7 +1071,7 @@
   // ================= 页脚：一横排小四角星（她 2026-12-24） =================
   // 一颗星 = 一栏（不含 Home），点了用 0.45s 快速横滑过去，不是直接跳
   var footEl = document.getElementById('footNav');
-  var footStars = [];
+  var footStars = [], footTip = null;
   (function buildFootNav() {
     if (!footEl) return;
     for (var i = 1; i < SECTIONS.length; i++) {
@@ -1077,18 +1081,43 @@
       st.title = SECTIONS[i];
       st.setAttribute('aria-label', SECTIONS[i]);
       st.setAttribute('data-to', String(i));
+      st.setAttribute('data-tip', SECTIONS[i]);
       footEl.appendChild(st);
       footStars.push(st);
     }
+    footTip = document.createElement('div');
+    footTip.className = 'foot-tip';
+    footEl.appendChild(footTip);
     footEl.addEventListener('click', function (e) {
       var b = e.target && e.target.closest ? e.target.closest('.st') : null;
       if (!b) return;
       jumpTo(parseInt(b.getAttribute('data-to'), 10), false, 0.45);
     });
+    // 鼠标压在星星上 → 在它上方显示这一栏的标题（她 2026-12-24）
+    footEl.addEventListener('mouseover', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.st') : null;
+      if (!b || !footTip) return;
+      footTip.textContent = b.getAttribute('data-tip');
+      var r = b.getBoundingClientRect();
+      footTip.style.left = (r.left + r.width / 2) + 'px';
+      footTip.classList.add('show');
+    });
+    footEl.addEventListener('mouseout', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('.st') : null;
+      if (b && footTip) footTip.classList.remove('show');
+    });
   })();
+  // 离当前栏越远的星越小越浅（她 2026-12-24）
   function setFoot(idx) {
     if (!footStars) return;
-    for (var i = 0; i < footStars.length; i++) footStars[i].classList.toggle('on', i + 1 === idx);
+    for (var i = 0; i < footStars.length; i++) {
+      var far = Math.abs((i + 1) - idx);
+      var sc = Math.max(0.40, 1.30 - far * 0.16);
+      var op = Math.max(0.12, 0.95 - far * 0.16);
+      footStars[i].style.transform = 'scale(' + sc.toFixed(3) + ')';
+      footStars[i].style.opacity = op.toFixed(3);
+      footStars[i].classList.toggle('on', far === 0);
+    }
   }
 
   // ================= 右上菜单 =================
