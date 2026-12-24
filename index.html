@@ -397,7 +397,7 @@
   // noColor: true = 这一栏先不上色（不参与配色轮转，条条不盖色、点开后底色用白），等清单来了再配。
   // colors  = 给「第 n 根」单独指定展开色（位置对齐 imgs，没写的往 5 色轮转里落）。
   var BLOCKS = [
-    { idx: '01', name: '红紫法典', scatter: true, imgs: ['images/1.png', ''], colors: ['#274FE3'], bg: '#FF009D', size: [0.095, 0.70], tops: [0.03, 0.27],   // size = [宽占屏 vw, 高占屏 vh]，量她 2026-12-24 给的排版图：蓝图片 9.54vw 宽 × 70% 屏高（不写 size 的栏仍用全局 RATIO / H_R）；tops = 01 这根改高之后的上下顶边（0.70 高 + 原 0.39 会把下排捅出屏 73px）
+    { idx: '01', name: '红紫法典', scatter: true, imgs: ['images/1.png', '', ''], colors: ['#274FE3'], bg: '#FF009D', size: [0.095, 0.70], tops: [0.03, 0.27],   // size = [宽占屏 vw, 高占屏 vh]，量她 2026-12-24 给的排版图：蓝图片 9.54vw 宽 × 70% 屏高（不写 size 的栏仍用全局 RATIO / H_R）；tops = 01 这根改高之后的上下顶边（0.70 高 + 原 0.39 会把下排捅出屏 73px）
       sub: '年轻人之间流传着奇怪的传闻。\n——【红紫法典】。只要看一眼便能实现愿望的红色文字。\n它的内容仿佛是一个不可思议的恶作剧。\n前去执行任务的他们，尚不知晓这一切的真相。\nダブルクロス The 3rd Edition\n『Code Magenta【红紫法典】』\n双重十字——那是代表着背叛的字句。' },
     { idx: '02', name: '苍苍计划',              imgs: ['', ''], colors: ['#9C27F5'], bg: '#00EAFF',   // 整页背景色 = 她给的 #00EAFF；第 1 根展开色 = 紫绮冬赖的 #9C27F5
       sub: 'UGN武上支部内的空气被焦躁所包围。\n无论使用什么手段，必须尽快采取措施。\n于是，你们被下达了一项任务。\n它被这样称呼。——【苍苍计划（Cobalt Plan）】。\nダブルクロス The 3rd Edition\n『Cobalt Plan【苍苍计划】』\n双重十字──那是代表着背叛的字句。' },
@@ -729,6 +729,26 @@
         nameEl.innerHTML = sh;
       }
       labels.push({ el: lb, x: x0 + vw * LABEL_X, ink: tInk, nameEl: nameEl, dgs: lb.querySelectorAll('.idx .dg') });
+      // 01 的标题可点：点「红紫法典」四个字，滚到这一根新建的条（她 2026-12-24）
+      // 注意：.layer 整层 pointer-events:none，字块继承下来点不到 —— 光是给 .name 挂 click 没用，
+      // 得把四个字自己的 pointer-events 打开（只开四个字，别的标题不碰）
+      if (b.idx === '01') {
+        nameEl.style.cursor = 'pointer';
+        var tchEls = nameEl.querySelectorAll('.tch');
+        for (var ti = 0; ti < tchEls.length; ti++) {
+          tchEls[ti].style.pointerEvents = 'auto';
+          tchEls[ti].style.cursor = 'pointer';
+        }
+        nameEl.addEventListener('click', function () {
+          var t = slats[BLOCKS[0].imgs.length - 1];
+          if (!t) return;
+          // layout 里 T = y - vh、base = vw - T，条条屏幕左缘 = t.x + base；
+          // 让条条中心落在视口中央，解出 y（她 2026-12-24）
+          var y = t.x + vh + (vw + t.w) / 2;
+          if (lscroll) lscroll.scrollTo(y, { duration: 1.1 });
+          else window.scrollTo({ top: y, behavior: 'smooth' });
+        });
+      }
 
       // 右边的条条
       // 尺寸：这一栏写了 b.size = [宽占屏, 高占屏] 就用它，没写就用全局 RATIO / H_R
