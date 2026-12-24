@@ -1287,20 +1287,25 @@
   }
   fromHash();
 
-  // 从子页「返回」时的圆扩散入场（她 2026-12-24）：?c=x,y（视口比例）→ #FF009D 的圆从圆心缩没、露出本页
+  // 从子页「返回」的入场（她 2026-12-24 改）：品红铺满 → 本页从圆心以圆形扩满屏
+  // （= 品红遮罩上开一个从 0 长到盖满的圆洞；和上一页「品红圆扩满」接成两个圆先后扩满）
   (function () {
     var mm = location.search.match(/[?&]c=([\d.]+),([\d.]+)/);
     if (!mm) return;
     var cx = parseFloat(mm[1]) * vw, cy = parseFloat(mm[2]) * vh;
     var mx = Math.max(cx, vw - cx), my = Math.max(cy, vh - cy);
     var cov = Math.ceil(Math.sqrt(mx * mx + my * my)) + 2;
-    var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#FF009D';
-    ov.style.clipPath = 'circle(' + cov + 'px' + at;
     document.body.appendChild(ov);
-    ov.animate([{ clipPath: 'circle(' + cov + 'px' + at }, { clipPath: 'circle(0px' + at }],
-               { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = function () { ov.remove(); };
+    var t0 = performance.now(), DUR = 650;
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / DUR);
+      var r = cov * (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      var m = 'radial-gradient(circle at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px, transparent 0px, transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 0.5).toFixed(1) + 'px)';
+      ov.style.webkitMaskImage = m; ov.style.maskImage = m;
+      if (p < 1) requestAnimationFrame(step); else ov.remove();
+    })(t0);
     var u = new URL(location.href); u.searchParams.delete('c');
     history.replaceState(null, '', u.href);
   })();

@@ -52,36 +52,52 @@
   </main>
 <script>
 // 圆扩散换页（她 2026-12-24）：颜色 = 01 栏底色；圆心由上一页/本页标题中心换算成视口比例带过来
+// 现版是「两个圆先后扩满整屏」：上一页品红圆扩满 → 本页（白页）从同一圆心以圆洞扩满
 (function () {
   var COLOR = '#FF009D';
   function cover(cx, cy) {
     var mx = Math.max(cx, innerWidth - cx), my = Math.max(cy, innerHeight - cy);
     return Math.ceil(Math.sqrt(mx * mx + my * my)) + 2;
   }
-  function ripple(cx, cy, from, to, dur, done) {
-    var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
-    var a = 'circle(' + (from ? cover(cx, cy) + 'px' : '0px') + at;
-    var b = 'circle(' + (to ? cover(cx, cy) + 'px' : '0px') + at;
+  function layer() {
     var ov = document.createElement('div');
     ov.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:' + COLOR;
-    ov.style.clipPath = a;
     document.body.appendChild(ov);
+    return ov;
+  }
+  // 品红圆从圆心扩满整屏（离开本页时）
+  function discGrow(cx, cy, dur, done) {
+    var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
+    var a = 'circle(0px' + at, b = 'circle(' + cover(cx, cy) + 'px' + at;
+    var ov = layer();
+    ov.style.clipPath = a;
     ov.animate([{ clipPath: a }, { clipPath: b }],
                { duration: dur, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' })
       .onfinish = function () { if (done) done(ov); };
   }
-  // 进场：index 点「红紫法典」四个字 → #c=圆心（视口比例）→ 圆从圆心缩没、露出本页
+  // 白页从圆心扩满整屏（进场）：品红遮罩上开一个从 0 长到盖满的圆洞
+  function holeGrow(cx, cy, dur, done) {
+    var cov = cover(cx, cy), ov = layer(), t0 = performance.now();
+    (function step(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var r = cov * (p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2);
+      var m = 'radial-gradient(circle at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px, transparent 0px, transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 0.5).toFixed(1) + 'px)';
+      ov.style.webkitMaskImage = m; ov.style.maskImage = m;
+      if (p < 1) requestAnimationFrame(step); else { ov.remove(); if (done) done(ov); }
+    })(t0);
+  }
+  // 进场：index 点「红紫法典」四个字 → #c=圆心（视口比例）→ 本页白页从圆心扩满
   var m = location.hash.match(/^#c=([\d.]+),([\d.]+)$/);
   if (m) {
-    ripple(parseFloat(m[1]) * innerWidth, parseFloat(m[2]) * innerHeight, true, false, 650, function (ov) { ov.remove(); });
+    holeGrow(parseFloat(m[1]) * innerWidth, parseFloat(m[2]) * innerHeight, 650);
     history.replaceState(null, '', location.href.split('#')[0]);
   }
-  // 返回：同一个圆从本页大标题中心扩满屏 → 回 index（带上圆心，那边接着开场）
+  // 返回：品红圆从本页大标题中心扩满屏 → 回 index（带上圆心，那边接着开场）
   document.querySelector('.back').addEventListener('click', function (e) {
     e.preventDefault();
     var r = document.querySelector('h1').getBoundingClientRect();
     var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-    ripple(cx, cy, false, true, 550, function () {
+    discGrow(cx, cy, 550, function () {
       location.href = 'index.html?c=' + (cx / innerWidth).toFixed(3) + ',' + (cy / innerHeight).toFixed(3) + '#s1';
     });
   });
