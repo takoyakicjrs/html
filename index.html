@@ -8,6 +8,15 @@
 <link rel="stylesheet" href="components/staggered-menu.css">
 <link rel="stylesheet" href="libs/locomotive-scroll.css">
 <link rel="prefetch" href="hongzifadian.html">
+<script>
+  // 从子页返回（?c=x,y）：页面一开头就先把整屏品红铺上，别在脚本跑起来之前闪出首页（她 2026-12-24）
+  if (/[?&]c=[\d.]+,[\d.]+/.test(location.search)) {
+    var _rc = document.createElement('div');
+    _rc.id = 'rippleCover';
+    _rc.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#FF009D';
+    document.documentElement.appendChild(_rc);
+  }
+</script>
 <style>
   :root {
     /* 顶部悬挂带的厚度：轮子转 90° 后，这条带子就是它的裁剪框 */
@@ -977,10 +986,10 @@
     return (i - 1) * BLOCK_GAP + BLOCK_W / 2 + vw / 2;
   }
 
-  function jumpTo(i) {
+  function jumpTo(i, immediate) {
     var y = i === 0 ? 0 : vh + blockCenterT(i);
-    if (lscroll) lscroll.scrollTo(y, { duration: 1.1 });
-    else window.scrollTo({ top: y, behavior: 'smooth' });
+    if (lscroll) lscroll.scrollTo(y, immediate ? { immediate: true } : { duration: 1.1 });
+    else window.scrollTo(0, y);
   }
 
   // ================= 平滑滚动：Locomotive Scroll v5 =================
@@ -1096,11 +1105,12 @@
   function fromHash() {
     var h = location.hash.replace('#', '');
     if (!h) return;
-    if (h === 'home') return jumpTo(0);
+    var instant = /[?&]c=[\d.]+,[\d.]+/.test(location.search);   // 从子页返回（带 ?c=）：直接落位，不做滑入动画
+    if (h === 'home') return jumpTo(0, instant);
     var m = h.match(/^s(\d+)$/);
-    if (m) return jumpTo(parseInt(m[1], 10));      // #s1 … #s11 = 第几栏（1 起）
-    if (h === 'black-and-white') return jumpTo(8);  // 老链接还能用
-    if (h === 'tentative') return jumpTo(11);
+    if (m) return jumpTo(parseInt(m[1], 10), instant);      // #s1 … #s11 = 第几栏（1 起）
+    if (h === 'black-and-white') return jumpTo(8, instant);  // 老链接还能用
+    if (h === 'tentative') return jumpTo(11, instant);
     var n = parseFloat(h);
     if (!isNaN(n)) {
       if (lscroll) lscroll.scrollTo(n, { immediate: true });
@@ -1297,10 +1307,13 @@
     var mx = Math.max(cx, vw - cx), my = Math.max(cy, vh - cy);
     var cov = Math.ceil(Math.sqrt(mx * mx + my * my)) + 2;
     var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
-    var ov = document.createElement('div');
-    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#FF009D';
+    var ov = document.getElementById('rippleCover');   // head 里先铺的那块品红（没有就现建）
+    if (!ov) {
+      ov = document.createElement('div');
+      ov.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#FF009D';
+      document.body.appendChild(ov);
+    }
     ov.style.clipPath = 'circle(' + cov + 'px' + at;
-    document.body.appendChild(ov);
     ov.animate([{ clipPath: 'circle(' + cov + 'px' + at }, { clipPath: 'circle(0px' + at }],
                { duration: 450, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = function () { ov.remove(); };
     var u = new URL(location.href); u.searchParams.delete('c');
