@@ -252,16 +252,18 @@
              color: var(--cp-dim, #888); white-space: pre-line; }
 
   /* 页脚：一横排小四角星（她 2026-12-24）—— 一颗星 = 一栏，点了 0.45s 快速横滑过去 */
-  .foot-nav { position: fixed; left: 0; right: 0; bottom: 20px; z-index: 25;
-              display: flex; justify-content: center; align-items: center; gap: 34px;
+  .foot-nav { position: fixed; left: 0; right: 0; bottom: 11px; z-index: 25;
+              display: flex; justify-content: center; align-items: center; gap: 13px;
               pointer-events: none; }
-  .foot-nav .st { pointer-events: auto; cursor: pointer; width: 13px; height: 13px; padding: 0; border: 0;
-                  background: currentColor; color: #111111; opacity: .38;
-                  -webkit-clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
-                  clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
-                  transition: opacity .25s, transform .25s; }
-  .foot-nav .st:hover { opacity: 1 !important; }
-  .foot-nav .foot-tip { position: absolute; left: 0; bottom: 26px; transform: translateX(-50%);
+  /* 按钮本体 34×34 全透明（好点中），星形在 <i class="sh"> 里只做视觉；缩放也只缩星形（她 2026-12-24） */
+  .foot-nav .st { pointer-events: auto; cursor: pointer; width: 34px; height: 34px; padding: 0; border: 0;
+                  background: transparent; display: flex; align-items: center; justify-content: center; }
+  .foot-nav .st .sh { width: 13px; height: 13px; background: #111111; opacity: .38; display: block;
+                      -webkit-clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+                      clip-path: polygon(50% 0%, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0% 50%, 40% 40%);
+                      transition: opacity .25s, transform .25s; }
+  .foot-nav .st:hover .sh { opacity: 1 !important; }
+  .foot-nav .foot-tip { position: absolute; left: 0; bottom: 47px; transform: translateX(-50%);
                         white-space: nowrap; font-size: 12px; line-height: 1.2; letter-spacing: .06em;
                         color: #111111; background: #FFFFFF; border: 1px solid #111111; padding: 4px 8px;
                         opacity: 0; pointer-events: none; transition: opacity .15s; }
@@ -1082,6 +1084,9 @@
       st.setAttribute('aria-label', SECTIONS[i]);
       st.setAttribute('data-to', String(i));
       st.setAttribute('data-tip', SECTIONS[i]);
+      var sh = document.createElement('i');
+      sh.className = 'sh';
+      st.appendChild(sh);
       footEl.appendChild(st);
       footStars.push(st);
     }
@@ -1114,8 +1119,8 @@
       var far = Math.abs((i + 1) - idx);
       var sc = Math.max(0.40, 1.30 - far * 0.16);
       var op = Math.max(0.12, 0.95 - far * 0.16);
-      footStars[i].style.transform = 'scale(' + sc.toFixed(3) + ')';
-      footStars[i].style.opacity = op.toFixed(3);
+      footStars[i].firstElementChild.style.transform = 'scale(' + sc.toFixed(3) + ')';
+      footStars[i].firstElementChild.style.opacity = op.toFixed(3);
       footStars[i].classList.toggle('on', far === 0);
     }
   }
