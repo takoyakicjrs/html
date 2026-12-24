@@ -408,7 +408,8 @@
     { idx: '06', bg: '#77ABBA', name: '恶德的病魔',            imgs: ['', ''], sp: [[0.4, 0.22], [-0.05, 0.13]] },   // 呼吸散开跟 02/05 那组一致
     { idx: '07', bg: '#FFD252', name: '生斩',                  imgs: ['', '', '', 'images/灾兽.jpg'], colors: ['', '', '', '#182889'] },   // 第 4 根 = 灾兽.jpg（一世月 甘利）；展开色取图里那个深蓝
     { idx: '08', bg: '#808080', name: 'Black and White', imgs: ['images/黑袍.jpg', 'images/bw-2.jpg'], colors: ['#000000'] },   // 第 1 根 = 黑袍.jpg（黑白图提不出色 → 面板用纯黑）
-    { idx: '09', bg: '#1FA3FF', name: '厄琉西斯的密仪',        imgs: ['', 'images/柴.png', '', ''], colors: ['', '#AA2339'], gif: ['', 'images/好吧.gif', '', ''],   // 第 2 根 = 柴.png（展开色取图里那个暗红）；点开会先在条里播一遍 好吧.gif 再展开
+    { idx: '09', bg: '#1FA3FF', name: '厄琉西斯的密仪', ink: '#FFFFFF',   // ink: 这一栏的标题/文案强制白字（默认按底色亮度自动挑：这个蓝底挑出来是深色）
+      imgs: ['', 'images/柴.png', '', ''], colors: ['', '#AA2339'], gif: ['', 'images/好吧.gif', '', ''],   // 第 2 根 = 柴.png（展开色取图里那个暗红）；点开会先在条里播一遍 好吧.gif 再展开
       sub: '在世界范围内频发的R病毒灾害，使得人们超越者化、原菌化。\n据说，那些灾害都是由某个“遗产”引起的。\n向周围散播R病毒污染的遗产——\n其名为，《厄琉西斯的秘仪》。\n持有遗产的FH特工“军团之主”。\n在他所乘坐的开往东京的豪华列车“海雪号”上发生的背教者灾害。\n在暴走的列车上与伤痕累累的少女相遇之时，一切开始转动。\nDouble Cross The 3rd Edition\n《厄琉西斯的秘仪》，\n——如果单凭美丽就能存在，那该多好啊。' },
     { idx: '10', bg: '#63121D', name: '被剔除者的遗言',        imgs: ['images/111.png', 'images/rain-2.jpg', 'images/rain-3.jpg', 'images/rain-1.jpg'], fx: ['images/11122.png', '', '', ''], colors: ['#D50016'], noColor: true },   // 第 1 根 = 赤泊濑尾.jpg；展开色取图里那个红
     { idx: '11', bg: '#AE00FF', name: '暂定',                  imgs: ['images/rain-1.jpg', 'images/rain-2.jpg', 'images/rain-3.jpg'] }
@@ -677,7 +678,7 @@
       w.textContent = (b.sub || b.name);   // 有文案就用多行小字文案，没写就退回栏名
       // 文字色按「本栏底色」定死，不再跟滚动位置连续变黑（她 2026-10-18：滑到苍苍计划时
       // 红紫法典的文字会变黑，她不要变黑，只留下淡出消失）
-      var wInk = pickInk(b.bg || '#FFFFFF')[0];
+      var wInk = b.ink || pickInk(b.bg || '#FFFFFF')[0];   // b.ink：单栏强制墨色（不写就按底色自动挑）
       w.style.color = wInk;
       w.style.left = bx + 'px';
       bgEl.appendChild(w);
@@ -707,7 +708,7 @@
       fgEl.appendChild(lb);
       // 标题色按本栏底色定死（她 2026-11-13：红紫法典要一开始就是白的，不要从黑渐变到白）
       // 以前它跟 --lab-ink 走同一进度，滚在栏间时整排字会停在灰色上
-      var tInk = pickInk(b.bg || '#FFFFFF')[0];
+      var tInk = b.ink || pickInk(b.bg || '#FFFFFF')[0];
       var nameEl = lb.querySelector('.name');
       nameEl.style.color = tInk;
       // 散排（她 2026-11-20）：第一栏标题改成新参考图那种 2×2 错位散排，
