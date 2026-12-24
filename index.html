@@ -473,8 +473,6 @@
   var wheelHangEl = document.getElementById('wheelHang');
   var bgTintEl    = document.getElementById('bgTint');
 
-  // 色带连续过渡：?wash=0.80 = 两栏中间那一下往白里洗多少（0=不洗、1=洗成全白）
-  var WASH = parseFloat((location.search.match(/[?&]wash=([0-9.]+)/) || [])[1] || '0.80');
   // 文字色连续过渡的窗口（按色带亮度）：L 低于 INK_L0 用白字、高于 INK_L1 用深字，中间连续混
   var INK_L0 = parseFloat((location.search.match(/[?&]ink0=([0-9.]+)/) || [])[1] || '0.36');
   var INK_L1 = parseFloat((location.search.match(/[?&]ink1=([0-9.]+)/) || [])[1] || '0.46');
