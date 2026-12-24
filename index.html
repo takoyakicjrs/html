@@ -738,7 +738,29 @@
           tchEls[ti].style.cursor = 'pointer';
         }
         lb.addEventListener('click', function (e) {
-          if (e.target && e.target.classList && e.target.classList.contains('tch')) window.location.href = 'hongzifadian.html';
+          if (!(e.target && e.target.classList && e.target.classList.contains('tch'))) return;
+          // 圆扩散换页（她 2026-12-24）：以四个字的并集外框中心为圆心，
+          // 01 栏底色 #FF009D 的圆扩满屏 → 跳子页（子页按 #c=x,y 接着往下演）
+          var x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9;
+          for (var k = 0; k < tchEls.length; k++) {
+            var q = tchEls[k].getBoundingClientRect();
+            if (q.left < x1) x1 = q.left;
+            if (q.top < y1) y1 = q.top;
+            if (q.right > x2) x2 = q.right;
+            if (q.bottom > y2) y2 = q.bottom;
+          }
+          var cx = (x1 + x2) / 2, cy = (y1 + y2) / 2;
+          var mx = Math.max(cx, vw - cx), my = Math.max(cy, vh - cy);
+          var cov = Math.ceil(Math.sqrt(mx * mx + my * my)) + 2;
+          var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
+          var ov = document.createElement('div');
+          ov.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#FF009D';
+          ov.style.clipPath = 'circle(0px' + at;
+          document.body.appendChild(ov);
+          ov.animate([{ clipPath: 'circle(0px' + at }, { clipPath: 'circle(' + cov + 'px' + at }],
+                     { duration: 550, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = function () {
+            location.href = 'hongzifadian.html#c=' + (cx / vw).toFixed(3) + ',' + (cy / vh).toFixed(3);
+          };
         });
       }
 
@@ -1264,6 +1286,24 @@
     if (lscroll.lenisInstance) lscroll.lenisInstance.resize();
   }
   fromHash();
+
+  // 从子页「返回」时的圆扩散入场（她 2026-12-24）：?c=x,y（视口比例）→ #FF009D 的圆从圆心缩没、露出本页
+  (function () {
+    var mm = location.search.match(/[?&]c=([\d.]+),([\d.]+)/);
+    if (!mm) return;
+    var cx = parseFloat(mm[1]) * vw, cy = parseFloat(mm[2]) * vh;
+    var mx = Math.max(cx, vw - cx), my = Math.max(cy, vh - cy);
+    var cov = Math.ceil(Math.sqrt(mx * mx + my * my)) + 2;
+    var at = ' at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px)';
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:9999;pointer-events:none;background:#FF009D';
+    ov.style.clipPath = 'circle(' + cov + 'px' + at;
+    document.body.appendChild(ov);
+    ov.animate([{ clipPath: 'circle(' + cov + 'px' + at }, { clipPath: 'circle(0px' + at }],
+               { duration: 650, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).onfinish = function () { ov.remove(); };
+    var u = new URL(location.href); u.searchParams.delete('c');
+    history.replaceState(null, '', u.href);
+  })();
 })();
 </script>
 </body>
