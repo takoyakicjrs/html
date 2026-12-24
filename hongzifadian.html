@@ -75,7 +75,7 @@
       var r = cov * (shrink ? 1 - e : e);
       var m = 'radial-gradient(circle at ' + cx.toFixed(1) + 'px ' + cy.toFixed(1) + 'px, transparent 0px, transparent ' + r.toFixed(1) + 'px, #000 ' + (r + 0.5).toFixed(1) + 'px)';
       ov.style.webkitMaskImage = m; ov.style.maskImage = m;
-      if (p < 1) requestAnimationFrame(step); else { ov.remove(); if (done) done(ov); }
+      if (p < 1) requestAnimationFrame(step); else { if (done) done(ov); else ov.remove(); }
     })(t0);
   }
   // 进场：index 点「红紫法典」四个字 → #c=圆心（视口比例）→ 本页白页从圆心扩满
@@ -84,11 +84,12 @@
     hole(parseFloat(m[1]) * innerWidth, parseFloat(m[2]) * innerHeight, 450, false);
     history.replaceState(null, '', location.href.split('#')[0]);
   }
-  // 返回（反方向）：白页从大标题中心缩成圆洞 → 回 index（那边品红再缩回圆心、露出主站）
+  // 返回（反方向）：白页从标题文字「红紫法典」的真实中心缩成圆洞 → 回 index（那边品红再缩回圆心、露出主站）
   document.querySelector('.back').addEventListener('click', function (e) {
     e.preventDefault();
-    var r = document.querySelector('h1').getBoundingClientRect();
-    var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    var rg = document.createRange(); rg.selectNodeContents(document.querySelector('h1'));
+    var rr = rg.getBoundingClientRect();
+    var cx = rr.left + rr.width / 2, cy = rr.top + rr.height / 2;
     hole(cx, cy, 380, true, function () {
       location.href = 'index.html?c=' + (cx / innerWidth).toFixed(3) + ',' + (cy / innerHeight).toFixed(3) + '#s1';
     });
