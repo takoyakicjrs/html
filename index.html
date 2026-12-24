@@ -1117,7 +1117,7 @@
     if (!footStars) return;
     for (var i = 0; i < footStars.length; i++) {
       var far = Math.abs((i + 1) - idx);
-      var sc = Math.max(0.40, 1.30 - far * 0.16);
+      var sc = Math.max(0.55, 1.30 - far * 0.11);
       var op = Math.max(0.12, 0.95 - far * 0.16);
       footStars[i].firstElementChild.style.transform = 'scale(' + sc.toFixed(3) + ')';
       footStars[i].firstElementChild.style.opacity = op.toFixed(3);
